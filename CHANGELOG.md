@@ -2,7 +2,7 @@
 
 ## 0.2.5 (2026-12-13)
 
-Not yet run on a device. The same plugin as 0.2.4, packed again for the catalog:
+Tested on the Akai Force (MPC OS 3.9.1), 2026-12-13. The aarch64 and sdk builds are not yet tested on a device. The same plugin as 0.2.4, packed again for the catalog:
 
 - The zips name the source repository (sunskiefer/SAMPLELIB), which the catalog needs.
 - A log file left over from a test run is no longer in the zips.

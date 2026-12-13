@@ -12,7 +12,7 @@ put effects on it.
 It is built on the ideas of [Citizen DJ](https://citizen-dj.labs.loc.gov/) by Brian Foo and LC Labs at the Library of
 Congress, with its own screen made for the Force.
 
-> **Current version: 0.2.5.** Experimental, not yet tested on a device. The Force needs **Wi-Fi**: the sounds stream
+> **Current version: 0.2.5.** Tested on the Akai Force (MPC OS 3.9.1), 2026-12-13. The Gen2 (aarch64) and MPC OS 3.10.1+ (sdk) builds are not yet tested on a device. The Force needs **Wi-Fi**: the sounds stream
 > from the archives that hold them, into memory only. Nothing is downloaded or saved on the Force.
 
 ![SAMPLES page: the sample pool and the TO SAMPLE tiles](docs/img/samples.png)
