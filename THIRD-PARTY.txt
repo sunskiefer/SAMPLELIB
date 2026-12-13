@@ -1,0 +1,28 @@
+SAMPLELIB's own code is L'Cronx's, under PolyForm Noncommercial 1.0.0 (LICENSE). These parts belong to their authors and keep
+their own licences:
+
+- Citizen DJ data (data/libs/*.txt), made by tools/make_data.py from the files of LibraryOfCongress/citizen-dj
+  (metadata, sample, sprite and phrase data; cell brightness from its sprite pictures). Citizen DJ by Brian Foo and LC Labs,
+  Library of Congress. Licence: The Unlicense (public domain dedication). The sounds and waveform pictures are not bundled:
+  SAMPLELIB plays them from citizen-dj.labs.loc.gov. The Library's audio collections are free to use; see the site's
+  "Copyright & ethics guide".
+- World libraries (data/libs/world-*.txt): made by tools/make_world.py from Old Folk Air's published track list
+  (github.com/TheHowardSmith/Old-Folk, release "tracklist"), licence CC0 1.0. Only recordings clearly free to sample are
+  kept: Instituto Moreira Salles (public domain in Brazil by its per-recording year), Library of Congress (no known
+  restrictions), Finnish Literature Society and National Library of Finland (free use), Digital South Asia Library
+  (1913-29), or dated 1925 or earlier. The recordings are not bundled: they stream from the archives that hold them
+  (Internet Archive, IMS, Library of Congress, Finna, DSAL), whose own terms apply.
+- Streamed lists read on the Force: Library of Congress National Jukebox data package (data.labs.loc.gov/jukebox,
+  recordings 1900-1922, public domain since 1 January 2022); University of Iowa Musical Instrument Samples by Lawrence
+  Fritts (theremin.music.uiowa.edu, free to use for any purpose without restriction); NASA historical sounds
+  (www.nasa.gov, not copyrighted; not to be used to imply NASA endorsement).
+- minimp3 by lieff (src/minimp3.h, src/minimp3_ex.h): CC0 1.0 (src/minimp3-LICENSE.txt).
+- stb_truetype.h and stb_image.h by Sean Barrett: MIT or public domain (the licence text is at the end of each file).
+- Titillium Web SemiBold (data/TitilliumWeb-SemiBold.ttf): SIL Open Font License 1.1 (data/OFL-TitilliumWeb.txt).
+- curl's public headers (third_party/curl, build time only; SAMPLELIB uses the libcurl already on MPC OS): curl licence
+  (third_party/curl/COPYING).
+- Overlay and screen-finding code from VADER 0.5.0 (MIT) via the Pseudo X/Y pad and WEBSHRUB (L'Cronx), and the frame hook
+  from FM1EXXL / WEBSHRUB (L'Cronx).
+- The mpc-vst-plugins wrapper (wrapper/vst2_wrap.c, compiled in) and its release tools (third_party/mpc-release-tools),
+  from github.com/sd88me/mpc-vst-plugins (L'Cronx quoting fixes: sunskiefer/mpc-vst-plugins @ 3845bea): MIT License,
+  Copyright (c) 2026 sd88me.
