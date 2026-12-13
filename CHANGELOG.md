@@ -1,5 +1,22 @@
 # SAMPLELIB changelog
 
+## 0.2.5 (2026-12-13)
+
+Not yet run on a device. The same plugin as 0.2.4, packed again for the catalog:
+
+- The zips name the source repository (sunskiefer/SAMPLELIB), which the catalog needs.
+- A log file left over from a test run is no longer in the zips.
+- Builds: armv7 (Force and Gen1 MPCs, MPC OS 3.9.1), aarch64 (Gen2: MPC Live III, XL, One G2, Key 37 G2) and sdk (MPC OS 3.10.1
+  and later, one folder with both).
+
+## 0.2.4 (2026-12-13)
+
+Not yet run on a Force.
+
+- SAMPLELIB's screen no longer covers other plugin pages: it used the same page markers as the other L'Cronx overlay plugins,
+  so an effect on SAMPLELIB's own track (on the mixer) was taken for SAMPLELIB's page. SAMPLELIB now has marker colours of its
+  own, and its screen shows only on its own page.
+
 ## 0.2.3 (2026-12-13)
 
 Not yet run on a Force.

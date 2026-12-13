@@ -2,7 +2,7 @@
 
 **A massive library with samples of all sorts for your MPC. Play them chromatically, or with a simple sequencer, to make some chops!**
 
-SAMPLELIB is a plugin for the Akai Force (and first-generation MPC OS standalones). It has 30 free sample libraries:
+SAMPLELIB is a plugin for the Akai Force and the MPC OS standalones (Gen1 and Gen2, MPC OS 3.9.1 and later). It has 30 free sample libraries:
 early records, folk and field recordings from around the world, interviews, films, vaudeville, orchestral instruments and
 NASA mission audio. You browse them as a pool of clips on the Force's touch screen and hear any clip in context with one
 touch. You can send any clip to one of four sample tracks, sequence them on 16 steps, or play the selected sample
@@ -12,7 +12,7 @@ put effects on it.
 It is built on the ideas of [Citizen DJ](https://citizen-dj.labs.loc.gov/) by Brian Foo and LC Labs at the Library of
 Congress, with its own screen made for the Force.
 
-> **Current version: 0.2.3.** Experimental, not yet tested on a Force. The Force needs **Wi-Fi**: the sounds stream
+> **Current version: 0.2.5.** Experimental, not yet tested on a device. The Force needs **Wi-Fi**: the sounds stream
 > from the archives that hold them, into memory only. Nothing is downloaded or saved on the Force.
 
 ![SAMPLES page: the sample pool and the TO SAMPLE tiles](docs/img/samples.png)
@@ -124,33 +124,47 @@ the space programme. NASA audio is not copyrighted (it may not be used to sugges
 
 ### What you need
 
-- An **Akai Force**, or another first-generation MPC OS standalone (32-bit ARM: MPC Live / Live II, One, X, Key 61), on
-  **MPC OS 3.x**. The installer refuses anything else.
-- **Root shell access (SSH)** to the device. Stock MPC OS doesn't offer this, so your unit has to be modded.
+- An **Akai Force** or another MPC OS standalone, with **root shell access (SSH)**. Stock MPC OS doesn't offer this, so your unit
+  has to be modded.
 - **Wi-Fi** on the device, because the sounds stream from the internet.
 
 Installing plugins this way is unofficial. Back up first and use it at your own risk.
 
-### Steps
+### Which zip
 
-1. Download `SAMPLELIB-0.2.3-mpc-armv7.zip` from the [Releases](../../releases) page and unzip it on your computer.
-2. Copy the unzipped folder `SAMPLELIB-0.2.3` to the device, for example:
+| Zip | For |
+|---|---|
+| `SAMPLELIB-0.2.5-mpc-armv7.zip` | The Force and the Gen1 MPCs (MPC Live / Live II, One, X, Key 61) on **MPC OS 3.9.1** |
+| `SAMPLELIB-0.2.5-mpc-aarch64.zip` | The Gen2 MPCs (**MPC Live III**, XL, One G2, Key 37 G2) |
+| `SAMPLELIB-0.2.5-mpc-sdk.zip` | **MPC OS 3.10.1 and later** on any of them: one plugin folder holding both builds |
+
+### Install with the armv7 or aarch64 zip
+
+1. Download the zip for your device from the [Releases](../../releases) page and unzip it on your computer.
+2. Copy the unzipped folder `SAMPLELIB-0.2.5` to the device, for example:
    ```sh
-   scp -r SAMPLELIB-0.2.3 root@<device-ip>:/tmp/
+   scp -r SAMPLELIB-0.2.5 root@<device-ip>:/tmp/
    ```
 3. **Save your project.** The installer stops MPC and starts it again.
 4. Run the installer on the device:
    ```sh
-   ssh root@<device-ip> sh /tmp/SAMPLELIB-0.2.3/install.sh
+   ssh root@<device-ip> sh /tmp/SAMPLELIB-0.2.5/install.sh
    ```
-   It copies the plugin folder into `/sdcard/Synths`, backs up `MPC.settings`, adds SAMPLELIB to MPC's plugin list and
-   restarts MPC. `-y` skips the question; `-t <folder>` installs into another Synths folder.
-5. On the Force, add **SAMPLELIB** to a track from the plugin browser (Instrument plugins) and open the plugin page.
+   On the Force it installs into `/sdcard/Synths`. On an MPC Live III add `-t /nvme/Synths` (the internal drive that can run
+   plugins there). It backs up `MPC.settings`, adds SAMPLELIB to MPC's plugin list and restarts MPC. `-y` skips the question.
+   The installer refuses a zip made for the other generation.
+5. Add **SAMPLELIB** to a track from the plugin browser (Instrument plugins) and open the plugin page.
 
-**Updating:** run the new version's `install.sh` the same way. It replaces the old version and keeps your own patterns
-and layout (in `data/user/`).
+### Install with the sdk zip (MPC OS 3.10.1 and later)
 
-**Removing:** `ssh root@<device-ip> sh /tmp/SAMPLELIB-0.2.3/uninstall.sh`. Your `data/user/` folder is kept.
+Unzip it and copy the folder `L'Cronx - VST - SAMPLELIB` into the `VST2 Plugins` folder of a drive the MPC uses, then rescan
+plugins in MPC or restart it. The folder holds both builds (`samplelib-arm32.so`, `samplelib-arm64.so`) and its `plugin.json`
+tells MPC which one to load.
+
+**Updating:** install the new version the same way. Your own patterns and layout (in `data/user/`) are kept.
+
+**Removing:** `ssh root@<device-ip> sh /tmp/SAMPLELIB-0.2.5/uninstall.sh` (or delete the folder for the sdk install). Your
+`data/user/` folder is kept by the uninstaller.
 
 ---
 
@@ -215,8 +229,11 @@ The full details are in the **[user guide](docs/USER-GUIDE.md)**.
 ARM only, with Zig, against the [mpc-vst-plugins](https://github.com/sunskiefer/mpc-vst-plugins) wrapper (commit `3845bea`):
 
 ```sh
-MPC_VST=/path/to/mpc-vst-plugins plugin/build.sh
-MPC_VST=/path/to/mpc-vst-plugins ./release.sh 0.2.3
+MPC_VST=/path/to/mpc-vst-plugins plugin/build.sh                 # Force / Gen1 (armv7)
+ARCH=aarch64 MPC_VST=/path/to/mpc-vst-plugins plugin/build.sh    # Gen2 (aarch64)
+MPC_VST=/path/to/mpc-vst-plugins ./release.sh 0.2.5
+ARCH=aarch64 MPC_VST=/path/to/mpc-vst-plugins ./release.sh 0.2.5
+MPC_VST=/path/to/mpc-vst-plugins ./release.sh 0.2.5 sdk
 ```
 
 `tools/` holds the scripts that build the library data and the factory patterns.
