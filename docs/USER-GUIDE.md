@@ -1,10 +1,10 @@
-# SAMPLELIB user guide (0.2.5)
+# SAMPLELIB user guide (0.2.6)
 
 SAMPLELIB puts Citizen DJ (citizen-dj.labs.loc.gov, the Library of Congress's free sample site) and 13 more free
 libraries on the Akai Force and the MPC OS standalones as a plugin with its own screen: browse the sample pool, hear clips in context, and play four
 samples from REMIX's sequencer, or one of them chromatically from the Force's pads. The sound goes out as a normal Force track, so you can sample it, mix it and put effects on it.
 
-> **Tested on the Akai Force (MPC OS 3.9.1), 2026-12-13.** The Gen2 and MPC OS 3.10.1+ builds are not yet tested on a device.
+> **Tested on the Akai Force (MPC OS 3.9.1), 2026-12-13 (0.2.5; 0.2.6 is the same plugin, packed again).** The Gen2 and MPC OS 3.10.1+ builds are not yet tested on a device.
 > The device needs **Wi-Fi**: the sounds stream from the archives each time (into memory only, nothing is saved, there is no
 > download).
 
@@ -12,9 +12,9 @@ samples from REMIX's sequencer, or one of them chromatically from the Force's pa
 
 | Zip | For |
 |---|---|
-| `SAMPLELIB-0.2.5-mpc-armv7.zip` | The Force and the Gen1 MPCs on MPC OS 3.9.1 |
-| `SAMPLELIB-0.2.5-mpc-aarch64.zip` | The Gen2 MPCs (MPC Live III, XL, One G2, Key 37 G2) |
-| `SAMPLELIB-0.2.5-mpc-sdk.zip` | MPC OS 3.10.1 and later on any of them (one folder with both builds) |
+| `SAMPLELIB-0.2.6-mpc-armv7.zip` | The Force and the Gen1 MPCs on MPC OS 3.9.1 |
+| `SAMPLELIB-0.2.6-mpc-aarch64.zip` | The Gen2 MPCs (MPC Live III, XL, One G2, Key 37 G2) |
+| `SAMPLELIB-0.2.6-mpc-sdk.zip` | MPC OS 3.10.1 and later on any of them (one folder with both builds) |
 
 **armv7 or aarch64 zip:**
 

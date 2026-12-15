@@ -1,0 +1,4 @@
+open-mpc/mpc-vst-plugins tools at 15e0f01 (MIT, Copyright (c) 2026 sd88me), with one change in release.py:
+the plugin path in plugin-meta.xml keeps the apostrophe of L'Cronx plain instead of writing &#x27;, because install.sh
+looks for the entry by its file="..." path with the plain apostrophe (without this the install fails with
+"settings edit failed (entries: 0 by file, 1 by uid)").

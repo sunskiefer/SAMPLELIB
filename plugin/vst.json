@@ -1,0 +1,17 @@
+{
+  "name": "SAMPLELIB",
+  "vendor": "L'Cronx",
+  "uid": "LcSL",
+  "version": 1,
+  "so": "samplelib.so",
+  "params": "params.json",
+  "layout": "layout.conf",
+  "skin_post": "tools/skin_post.py",
+  "cc": false,
+  "nrpn": false,
+  "defines": {
+    "PARAM_TEXT_MAX": 32,
+    "MODULE_SUBDIR": "\"data\"",
+    "HAS_SONG_POS": 1
+  }
+}

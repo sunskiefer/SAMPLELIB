@@ -12,7 +12,7 @@ put effects on it.
 It is built on the ideas of [Citizen DJ](https://citizen-dj.labs.loc.gov/) by Brian Foo and LC Labs at the Library of
 Congress, with its own screen made for the Force.
 
-> **Current version: 0.2.5.** Tested on the Akai Force (MPC OS 3.9.1), 2026-12-13. The Gen2 (aarch64) and MPC OS 3.10.1+ (sdk) builds are not yet tested on a device. The Force needs **Wi-Fi**: the sounds stream
+> **Current version: 0.2.6.** Tested on the Akai Force (MPC OS 3.9.1), 2026-12-13 (0.2.5; 0.2.6 is the same plugin, packed again). The Gen2 (aarch64) and MPC OS 3.10.1+ (sdk) builds are not yet tested on a device. The Force needs **Wi-Fi**: the sounds stream
 > from the archives that hold them, into memory only. Nothing is downloaded or saved on the Force.
 
 ![SAMPLES page: the sample pool and the TO SAMPLE tiles](docs/img/samples.png)
@@ -134,21 +134,21 @@ Installing plugins this way is unofficial. Back up first and use it at your own 
 
 | Zip | For |
 |---|---|
-| `SAMPLELIB-0.2.5-mpc-armv7.zip` | The Force and the Gen1 MPCs (MPC Live / Live II, One, X, Key 61) on **MPC OS 3.9.1** |
-| `SAMPLELIB-0.2.5-mpc-aarch64.zip` | The Gen2 MPCs (**MPC Live III**, XL, One G2, Key 37 G2) |
-| `SAMPLELIB-0.2.5-mpc-sdk.zip` | **MPC OS 3.10.1 and later** on any of them: one plugin folder holding both builds |
+| `SAMPLELIB-0.2.6-mpc-armv7.zip` | The Force and the Gen1 MPCs (MPC Live / Live II, One, X, Key 61) on **MPC OS 3.9.1** |
+| `SAMPLELIB-0.2.6-mpc-aarch64.zip` | The Gen2 MPCs (**MPC Live III**, XL, One G2, Key 37 G2) |
+| `SAMPLELIB-0.2.6-mpc-sdk.zip` | **MPC OS 3.10.1 and later** on any of them: one plugin folder holding both builds |
 
 ### Install with the armv7 or aarch64 zip
 
 1. Download the zip for your device from the [Releases](../../releases) page and unzip it on your computer.
-2. Copy the unzipped folder `SAMPLELIB-0.2.5` to the device, for example:
+2. Copy the unzipped folder `SAMPLELIB-0.2.6` to the device, for example:
    ```sh
-   scp -r SAMPLELIB-0.2.5 root@<device-ip>:/tmp/
+   scp -r SAMPLELIB-0.2.6 root@<device-ip>:/tmp/
    ```
 3. **Save your project.** The installer stops MPC and starts it again.
 4. Run the installer on the device:
    ```sh
-   ssh root@<device-ip> sh /tmp/SAMPLELIB-0.2.5/install.sh
+   ssh root@<device-ip> sh /tmp/SAMPLELIB-0.2.6/install.sh
    ```
    On the Force it installs into `/sdcard/Synths`. On an MPC Live III add `-t /nvme/Synths` (the internal drive that can run
    plugins there). It backs up `MPC.settings`, adds SAMPLELIB to MPC's plugin list and restarts MPC. `-y` skips the question.
@@ -163,7 +163,7 @@ tells MPC which one to load.
 
 **Updating:** install the new version the same way. Your own patterns and layout (in `data/user/`) are kept.
 
-**Removing:** `ssh root@<device-ip> sh /tmp/SAMPLELIB-0.2.5/uninstall.sh` (or delete the folder for the sdk install). Your
+**Removing:** `ssh root@<device-ip> sh /tmp/SAMPLELIB-0.2.6/uninstall.sh` (or delete the folder for the sdk install). Your
 `data/user/` folder is kept by the uninstaller.
 
 ---
@@ -226,17 +226,19 @@ The full details are in the **[user guide](docs/USER-GUIDE.md)**.
 
 ## Building from source
 
-ARM only, with Zig, against the [mpc-vst-plugins](https://github.com/sunskiefer/mpc-vst-plugins) wrapper (commit `3845bea`):
+The source is in this repository: `plugin/src` (the plugin), `plugin/data` (library lists, factory patterns, layout, font),
+`plugin/tools` (layout editor, skin tools), `tools/` (scripts that build the library lists and factory patterns) and
+`third_party/` (packaging tools). ARM only, built with Zig against the
+[mpc-vst-plugins](https://github.com/sunskiefer/mpc-vst-plugins) wrapper at commit `3845bea`:
 
 ```sh
+pip install ziglang
 MPC_VST=/path/to/mpc-vst-plugins plugin/build.sh                 # Force / Gen1 (armv7)
 ARCH=aarch64 MPC_VST=/path/to/mpc-vst-plugins plugin/build.sh    # Gen2 (aarch64)
-MPC_VST=/path/to/mpc-vst-plugins ./release.sh 0.2.5
-ARCH=aarch64 MPC_VST=/path/to/mpc-vst-plugins ./release.sh 0.2.5
-MPC_VST=/path/to/mpc-vst-plugins ./release.sh 0.2.5 sdk
+./release.sh 0.2.6                                               # SAMPLELIB-0.2.6-mpc-armv7.zip
+ARCH=aarch64 ./release.sh 0.2.6                                  # SAMPLELIB-0.2.6-mpc-aarch64.zip
+./release.sh 0.2.6 sdk                                           # SAMPLELIB-0.2.6-mpc-sdk.zip
 ```
-
-`tools/` holds the scripts that build the library data and the factory patterns.
 
 ## Licence and credits
 

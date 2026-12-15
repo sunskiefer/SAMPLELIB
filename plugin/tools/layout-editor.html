@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAMPLELIB layout editor</title>
+<style>
+:root{--bg:#0b0b0a;--pn:#151513;--ln:#3a3427;--gold:#dcbd85;--ink:#efe9dc;--dim:#9a927f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 "Titillium Web",system-ui,Segoe UI,Arial,sans-serif}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--ln)}
+h1{font-size:26px;margin:0 12px 0 0;letter-spacing:.1em}
+button,label.btn{background:#1c1b18;color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px 16px;font:inherit;font-size:18px;cursor:pointer}
+button.on,button:hover,label.btn:hover{border-color:var(--gold);color:var(--gold)}
+#wrap{padding:16px}#stage{position:relative;width:1280px;height:800px;background:radial-gradient(circle at 15% -15%,rgba(220,189,133,.26),transparent 45%),#0b0b0a;border:1px solid var(--ln);transform-origin:0 0;touch-action:none}
+.band{position:absolute;left:0;right:0;top:86px;height:628px;border-top:1px dashed #3a3427;border-bottom:1px dashed #3a3427;pointer-events:none}
+.box{position:absolute;border:2px solid rgba(220,189,133,.7);background:rgba(220,189,133,.10);border-radius:12px;color:var(--ink);font-size:18px;padding:4px 8px;overflow:hidden;user-select:none;cursor:move}
+.box.sel{border-color:#fff;background:rgba(220,189,133,.25)}
+.box .h{position:absolute;right:0;bottom:0;width:26px;height:26px;background:var(--gold);border-radius:8px 0 10px 0;cursor:nwse-resize}
+.wheel{position:absolute;width:52px;height:52px;border-radius:50%;border:2px dashed var(--dim);pointer-events:none}
+#info{color:var(--dim);font-size:18px;margin-left:auto}
+textarea{width:100%;height:220px;background:#0a0a09;color:var(--ink);border:1px solid var(--ln);border-radius:10px;font:16px monospace;margin-top:12px}
+</style></head><body>
+<header><h1>SAMPLELIB</h1>
+<button data-g="s_">SAMPLES</button><button data-g="r_,t">REMIX</button><button data-g="p_">POP-UPS</button>
+<label class="btn">LOAD layout.txt<input type="file" id="file" accept=".txt" hidden></label>
+<button id="save">SAVE layout.txt</button><button id="reset">FIRST PLACES</button>
+<span id="info">drag a tile to move it, its gold corner to resize it</span></header>
+<div id="wrap"><div id="stage"><div class="band"></div><div class="wheel" style="left:277px;top:126px" title="the WHEEL knob (MPC's page)"></div></div>
+<textarea id="txt" spellcheck="false"></textarea></div>
+<script>
+const DEF=[
+  {id:"s_title",x:24,y:24,w:216,h:80},
+  {id:"s_lib",x:254,y:24,w:610,h:80},
+  {id:"s_filters",x:880,y:24,w:190,h:80},
+  {id:"s_remix",x:1086,y:24,w:170,h:80},
+  {id:"s_pool",x:24,y:120,w:1232,h:520},
+  {id:"s_now",x:24,y:656,w:592,h:120},
+  {id:"s_to1",x:632,y:656,w:150,h:120},
+  {id:"s_to2",x:788,y:656,w:150,h:120},
+  {id:"s_to3",x:944,y:656,w:150,h:120},
+  {id:"s_to4",x:1100,y:656,w:156,h:120},
+  {id:"r_back",x:24,y:24,w:200,h:76},
+  {id:"r_item",x:238,y:24,w:520,h:76},
+  {id:"r_patterns",x:772,y:24,w:220,h:76},
+  {id:"r_details",x:1006,y:24,w:250,h:76},
+  {id:"r_play",x:24,y:114,w:170,h:76},
+  {id:"r_bpm",x:208,y:114,w:190,h:76},
+  {id:"r_shuffle",x:484,y:114,w:248,h:76},
+  {id:"r_prev",x:746,y:114,w:248,h:76},
+  {id:"r_next",x:1008,y:114,w:248,h:76},
+  {id:"r_rows",x:24,y:204,w:1232,h:572},
+  {id:"t1_label",x:48,y:218,w:700,h:50},
+  {id:"t1_play",x:860,y:218,w:64,h:50},
+  {id:"t1_set",x:932,y:218,w:64,h:50},
+  {id:"t1_solo",x:1004,y:218,w:104,h:50},
+  {id:"t1_mute",x:1116,y:218,w:104,h:50},
+  {id:"t1_steps",x:48,y:274,w:1180,h:60},
+  {id:"t2_label",x:48,y:344,w:700,h:50},
+  {id:"t2_play",x:860,y:344,w:64,h:50},
+  {id:"t2_set",x:932,y:344,w:64,h:50},
+  {id:"t2_solo",x:1004,y:344,w:104,h:50},
+  {id:"t2_mute",x:1116,y:344,w:104,h:50},
+  {id:"t2_steps",x:48,y:400,w:1180,h:60},
+  {id:"t3_label",x:48,y:470,w:700,h:50},
+  {id:"t3_play",x:860,y:470,w:64,h:50},
+  {id:"t3_set",x:932,y:470,w:64,h:50},
+  {id:"t3_solo",x:1004,y:470,w:104,h:50},
+  {id:"t3_mute",x:1116,y:470,w:104,h:50},
+  {id:"t3_steps",x:48,y:526,w:1180,h:60},
+  {id:"t4_label",x:48,y:596,w:700,h:50},
+  {id:"t4_play",x:860,y:596,w:64,h:50},
+  {id:"t4_set",x:932,y:596,w:64,h:50},
+  {id:"t4_solo",x:1004,y:596,w:104,h:50},
+  {id:"t4_mute",x:1116,y:596,w:104,h:50},
+  {id:"t4_steps",x:48,y:652,w:1180,h:60},
+  {id:"p_library",x:232,y:100,w:680,h:620},
+  {id:"p_filters",x:220,y:110,w:840,h:560},
+  {id:"p_list",x:300,y:90,w:680,h:640},
+  {id:"p_item",x:236,y:100,w:820,h:640},
+  {id:"p_track",x:120,y:50,w:1040,h:680},
+  {id:"p_details",x:200,y:110,w:880,h:520},
+  {id:"p_patterns",x:160,y:60,w:960,h:690}
+];
+let L=JSON.parse(JSON.stringify(DEF)),group="s_",sel=null;
+const stage=document.getElementById('stage'),txt=document.getElementById('txt'),info=document.getElementById('info');
+function fit(){const s=Math.min(1,(innerWidth-34)/1280);stage.style.transform='scale('+s+')';document.getElementById('wrap').style.height=(800*s+260)+'px';return s}
+function inGroup(id){return group.split(',').some(g=>id.startsWith(g))}
+function draw(){[...stage.querySelectorAll('.box')].forEach(e=>e.remove());
+ L.filter(b=>inGroup(b.id)).forEach(b=>{const d=document.createElement('div');d.className='box'+(sel===b?' sel':'');
+  d.style.left=b.x+'px';d.style.top=b.y+'px';d.style.width=b.w+'px';d.style.height=b.h+'px';d.textContent=b.id;
+  const h=document.createElement('div');h.className='h';d.appendChild(h);stage.appendChild(d);
+  d.onpointerdown=e=>start(e,b,e.target===h)});
+ txt.value=dump();document.querySelectorAll('header button[data-g]').forEach(x=>x.classList.toggle('on',x.dataset.g===group))}
+function start(e,b,resize){e.preventDefault();sel=b;const s=fit(),x0=e.clientX,y0=e.clientY,o={...b};
+ const mv=ev=>{const dx=Math.round((ev.clientX-x0)/s),dy=Math.round((ev.clientY-y0)/s);
+  if(resize){b.w=Math.max(30,o.w+dx);b.h=Math.max(30,o.h+dy)}else{b.x=o.x+dx;b.y=o.y+dy}
+  info.textContent=b.id+'  x '+b.x+'  y '+b.y+'  w '+b.w+'  h '+b.h;draw()};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);draw()}
+function dump(){return "# SAMPLELIB's screen: <id> <x> <y> <width> <height> (1280 x 800). Written by the layout editor.\n"+
+ L.map(b=>b.id.padEnd(12)+' '+String(b.x).padStart(5)+' '+String(b.y).padStart(5)+' '+String(b.w).padStart(5)+' '+String(b.h).padStart(5)).join('\n')+'\n'}
+function parse(t){t.split('\n').forEach(l=>{const m=l.trim().split(/\s+/);if(m.length!==5||l.trim()[0]==='#')return;
+ const b=L.find(x=>x.id===m[0]);if(b){b.x=+m[1];b.y=+m[2];b.w=+m[3];b.h=+m[4]}});draw()}
+document.querySelectorAll('header button[data-g]').forEach(x=>x.onclick=()=>{group=x.dataset.g;sel=null;draw()});
+document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(parse)};
+document.getElementById('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'text/plain'}));a.download='layout.txt';a.click()};
+document.getElementById('reset').onclick=()=>{L=JSON.parse(JSON.stringify(DEF));draw()};
+txt.onchange=()=>parse(txt.value);addEventListener('resize',fit);fit();draw();
+</script></body></html>

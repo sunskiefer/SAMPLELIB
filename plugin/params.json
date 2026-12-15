@@ -1,0 +1,389 @@
+{
+ "params": [
+  {
+   "key": "scroll",
+   "name": "WHEEL",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "k1",
+   "name": "QL 1",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k2",
+   "name": "QL 2",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k3",
+   "name": "QL 3",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k4",
+   "name": "QL 4",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k5",
+   "name": "QL 5",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k6",
+   "name": "QL 6",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k7",
+   "name": "QL 7",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k8",
+   "name": "QL 8",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k9",
+   "name": "QL 9",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k10",
+   "name": "QL 10",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k11",
+   "name": "QL 11",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k12",
+   "name": "QL 12",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k13",
+   "name": "QL 13",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k14",
+   "name": "QL 14",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k15",
+   "name": "QL 15",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "k16",
+   "name": "QL 16",
+   "default": 50.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_name": true,
+   "dynamic_display": true
+  },
+  {
+   "key": "qmap",
+   "name": "KNOBS",
+   "options": [
+    "A",
+    "B"
+   ],
+   "default": 0
+  },
+  {
+   "key": "vol1",
+   "name": "VOL 1",
+   "default": -3.0,
+   "min": -16,
+   "max": 10,
+   "dynamic_display": true
+  },
+  {
+   "key": "vol2",
+   "name": "VOL 2",
+   "default": -3.0,
+   "min": -16,
+   "max": 10,
+   "dynamic_display": true
+  },
+  {
+   "key": "vol3",
+   "name": "VOL 3",
+   "default": -3.0,
+   "min": -16,
+   "max": 10,
+   "dynamic_display": true
+  },
+  {
+   "key": "vol4",
+   "name": "VOL 4",
+   "default": -3.0,
+   "min": -16,
+   "max": 10,
+   "dynamic_display": true
+  },
+  {
+   "key": "start1",
+   "name": "START 1",
+   "default": 0.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "start2",
+   "name": "START 2",
+   "default": 0.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "start3",
+   "name": "START 3",
+   "default": 0.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "start4",
+   "name": "START 4",
+   "default": 0.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "dur1",
+   "name": "DUR 1",
+   "default": 10.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "dur2",
+   "name": "DUR 2",
+   "default": 10.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "dur3",
+   "name": "DUR 3",
+   "default": 10.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "dur4",
+   "name": "DUR 4",
+   "default": 10.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "att1",
+   "name": "ATTACK 1",
+   "default": 2.0,
+   "min": 0,
+   "max": 2000,
+   "dynamic_display": true
+  },
+  {
+   "key": "att2",
+   "name": "ATTACK 2",
+   "default": 2.0,
+   "min": 0,
+   "max": 2000,
+   "dynamic_display": true
+  },
+  {
+   "key": "att3",
+   "name": "ATTACK 3",
+   "default": 2.0,
+   "min": 0,
+   "max": 2000,
+   "dynamic_display": true
+  },
+  {
+   "key": "att4",
+   "name": "ATTACK 4",
+   "default": 2.0,
+   "min": 0,
+   "max": 2000,
+   "dynamic_display": true
+  },
+  {
+   "key": "dec1",
+   "name": "DECAY 1",
+   "default": 0.0,
+   "min": 0,
+   "max": 2000,
+   "dynamic_display": true
+  },
+  {
+   "key": "dec2",
+   "name": "DECAY 2",
+   "default": 0.0,
+   "min": 0,
+   "max": 2000,
+   "dynamic_display": true
+  },
+  {
+   "key": "dec3",
+   "name": "DECAY 3",
+   "default": 0.0,
+   "min": 0,
+   "max": 2000,
+   "dynamic_display": true
+  },
+  {
+   "key": "dec4",
+   "name": "DECAY 4",
+   "default": 0.0,
+   "min": 0,
+   "max": 2000,
+   "dynamic_display": true
+  },
+  {
+   "key": "sus1",
+   "name": "SUSTAIN 1",
+   "default": 100.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "sus2",
+   "name": "SUSTAIN 2",
+   "default": 100.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "sus3",
+   "name": "SUSTAIN 3",
+   "default": 100.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "sus4",
+   "name": "SUSTAIN 4",
+   "default": 100.0,
+   "min": 0,
+   "max": 100,
+   "dynamic_display": true
+  },
+  {
+   "key": "rel1",
+   "name": "RELEASE 1",
+   "default": 10.0,
+   "min": 0,
+   "max": 4000,
+   "dynamic_display": true
+  },
+  {
+   "key": "rel2",
+   "name": "RELEASE 2",
+   "default": 10.0,
+   "min": 0,
+   "max": 4000,
+   "dynamic_display": true
+  },
+  {
+   "key": "rel3",
+   "name": "RELEASE 3",
+   "default": 10.0,
+   "min": 0,
+   "max": 4000,
+   "dynamic_display": true
+  },
+  {
+   "key": "rel4",
+   "name": "RELEASE 4",
+   "default": 10.0,
+   "min": 0,
+   "max": 4000,
+   "dynamic_display": true
+  }
+ ]
+}

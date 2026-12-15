@@ -1,0 +1,30 @@
+loc-edison	Inventing Entertainment
+loc-american-english-dialect-recordings	American English Dialect Recordings
+loc-fma	Free Music Archive
+loc-musicbox	MusicBox Project
+loc-joe-smith	The Joe Smith Collection
+loc-jukebox-blues	The National Jukebox: Blues
+loc-jukebox-classical	The National Jukebox: Classical Music
+loc-jukebox-folk-songs	The National Jukebox: Folk Music
+loc-jukebox-humorous-songs	The National Jukebox: Humorous Songs
+loc-jukebox-jazz	The National Jukebox: Jazz
+loc-jukebox-musical-theater	The National Jukebox: Musical Theater
+loc-jukebox-opera	The National Jukebox: Opera
+loc-jukebox-popular	The National Jukebox: Popular Music
+loc-jukebox-spoken	The National Jukebox: Spoken Word
+loc-national-screening-room	The National Screening Room
+loc-tony-schwartz	Tony Schwartz Collection
+loc-variety-stage	Variety Stage Sound Recordings and Motion Pictures
+world-latin-america	World: Latin America & Caribbean
+world-north-america	World: North American Folk
+world-nordic	World: Nordic
+world-eastern-europe	World: Central & Eastern Europe
+world-europe	World: British Isles, Western & Southern Europe
+world-pacific	World: Hawaii & Pacific
+world-asia-africa	World: Middle East, Asia & Africa
+jukebox-pd-ethnic	National Jukebox 1900-1922: Ethnic Music
+jukebox-pd-instrumental	National Jukebox 1900-1922: Instrumental
+iowa-winds-brass	Iowa Instruments: Woodwinds & Brass
+iowa-strings	Iowa Instruments: Strings & Guitar
+iowa-percussion-piano	Iowa Instruments: Percussion & Piano
+nasa-sounds	NASA: Space Sounds

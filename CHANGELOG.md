@@ -1,5 +1,14 @@
 # SAMPLELIB changelog
 
+## 0.2.6 (2026-12-15)
+
+The same plugin as 0.2.5 (tested on the Akai Force, MPC OS 3.9.1), packed again for the catalog:
+
+- The armv7 and aarch64 zips now carry Akai's plugin.json too, so MPC OS 3.10.1 and later lists the plugin from either zip.
+- Packed with open-mpc/mpc-vst-plugins' current release tools (third_party/mpc-release-tools), with one fix so the L'Cronx
+  apostrophe stays plain in the plugin path (see VENDORED.txt there).
+- The source code is now public in this repository (PolyForm Noncommercial 1.0.0).
+
 ## 0.2.5 (2026-12-13)
 
 Tested on the Akai Force (MPC OS 3.9.1), 2026-12-13. The aarch64 and sdk builds are not yet tested on a device. The same plugin as 0.2.4, packed again for the catalog:

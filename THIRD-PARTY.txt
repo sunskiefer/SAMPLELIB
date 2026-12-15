@@ -23,6 +23,6 @@ their own licences:
   (third_party/curl/COPYING).
 - Overlay and screen-finding code from VADER 0.5.0 (MIT) via the Pseudo X/Y pad and WEBSHRUB (L'Cronx), and the frame hook
   from FM1EXXL / WEBSHRUB (L'Cronx).
-- The mpc-vst-plugins wrapper (wrapper/vst2_wrap.c, compiled in) and its release tools (third_party/mpc-release-tools),
-  from github.com/sd88me/mpc-vst-plugins (L'Cronx quoting fixes: sunskiefer/mpc-vst-plugins @ 3845bea): MIT License,
-  Copyright (c) 2026 sd88me.
+- The mpc-vst-plugins wrapper (wrapper/vst2_wrap.c, compiled in; sunskiefer/mpc-vst-plugins @ 3845bea) and the release
+  tools in third_party/mpc-release-tools (open-mpc/mpc-vst-plugins @ 15e0f01, one L'Cronx apostrophe fix, see VENDORED.txt):
+  MIT License, Copyright (c) 2026 sd88me.
