@@ -32,6 +32,8 @@ TOP="$S/SAMPLELIB-$VER"
 mkdir -p "$TOP/docs"
 cp "$HERE/README.md" "$HERE/CHANGELOG.md" "$HERE/LICENSE" "$HERE/THIRD-PARTY.txt" "$TOP/"
 cp "$HERE/docs/USER-GUIDE.md" "$TOP/docs/"
+# the packing tool's INSTALL.md says "Tested on an MPC Live III" of Gen2 installs in general: not true of this plugin yet
+[ "$ARCH" = aarch64 ] && sed -i 's/^  Tested on an MPC Live III\. Installing/  This build has not been tested on a device yet. Installing/' "$TOP/INSTALL.md"
 python3 "$HERE/tools/sums.py" "$TOP"
 for f in "$TOP/install.sh" "$TOP/uninstall.sh"; do sh -n "$f"; done && echo "sh -n: install.sh and uninstall.sh OK"
 (cd "$TOP" && sha256sum -c SHA256SUMS >/dev/null) && echo "SHA256SUMS OK"

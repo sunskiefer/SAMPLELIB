@@ -35,6 +35,16 @@
 #include "samplelib.h"
 #include "frame_hook.h"
 
+/* 0.2.7: the Gen2 MPCs (aarch64) draw inside MPC's plugin page only (rows OV_TOP .. OV_TOP + PAGE_H of SAMPLELIB's screen):
+ * MPC's own bars stay above it there, so nothing of ours may sit under them. The page has its own places (data/layout-gen2.txt)
+ * and is painted into MPC's picture from the start. The Force and the Gen1 MPCs (armv7) are as before: the whole screen. */
+#if defined(__aarch64__)
+#define PAGE_ONLY 1
+#else
+#define PAGE_ONLY 0
+#endif
+#define LAYOUT_FILE (PAGE_ONLY ? "layout-gen2.txt" : "layout.txt")
+
 typedef struct { uint32_t handle, pitch, fb_id; uint64_t size; uint8_t *map; } ovl_buf_t;
 typedef struct {
     sl_t *w;
@@ -111,7 +121,7 @@ static int find_page(const fbmap_t *m, int *rot, int *lw, int *lh, int *ox, int 
 }
 /* SAMPLELIB's screen: the page's place, OV_TOP rows higher, OV_H tall (the whole Force screen), clipped to MPC's screen */
 static int compute_plane(overlay_t *o) {
-    int x0 = o->box_x, y0 = o->box_y - OV_TOP, x1 = x0 + OV_W, y1 = y0 + OV_H;
+    int x0 = o->box_x, y0 = o->box_y - (PAGE_ONLY ? 0 : OV_TOP), x1 = x0 + OV_W, y1 = y0 + (PAGE_ONLY ? PAGE_H : OV_H);
     if (x0 < 0) x0 = 0;
     if (y0 < 0) y0 = 0;
     if (x1 > o->lw) x1 = o->lw;
@@ -394,10 +404,10 @@ static box_t *tb(int t, const char *what) { char id[24]; snprintf(id, sizeof id,
 
 static void layout_load(sl_t *s) {
     char p[700];
-    snprintf(p, sizeof p, "%s/user/layout.txt", s->data_dir);   /* the user's own (kept when SAMPLELIB is updated) ... */
+    snprintf(p, sizeof p, "%s/user/%s", s->data_dir, LAYOUT_FILE);   /* the user's own (kept when SAMPLELIB is updated) ... */
     FILE *f = fopen(p, "r");
-    if (!f) { snprintf(p, sizeof p, "%s/layout.txt", s->data_dir); f = fopen(p, "r"); }   /* ... else the first places */
-    if (!f) { sl_log(s, "no layout.txt: every tile at its first place"); return; }
+    if (!f) { snprintf(p, sizeof p, "%s/%s", s->data_dir, LAYOUT_FILE); f = fopen(p, "r"); }   /* ... else the first places */
+    if (!f) { sl_log(s, "no %s: every tile at its first place", LAYOUT_FILE); return; }
     sl_log(s, "layout: %s", p);
     char line[256], id[40];
     int x, y, w, h, n = 0;
@@ -407,7 +417,7 @@ static void layout_load(sl_t *s) {
         for (int i = 0; i < NB; i++) if (!strcmp(B[i].id, id)) { B[i].x = x; B[i].y = y; B[i].w = w; B[i].h = h; n++; }
     }
     fclose(f);
-    sl_log(s, "layout.txt: %d places read", n);
+    sl_log(s, "%s: %d places read", LAYOUT_FILE, n);
 }
 
 /* ================================================================ widgets */
@@ -817,7 +827,7 @@ static void track_val(sl_t *s, int row, float *val, float *lo, float *hi, char *
     }
 }
 static void filter_rows(const box_t *b, int i, int *x, int *y, int *w, int *h) { *x = b->x + 24; *y = b->y + 84 + i * 88; *w = b->w - 48; *h = 80; }
-static void track_rows(const box_t *b, int i, int *x, int *y, int *w, int *h) { *x = b->x + 28; *y = b->y + 120 + i * 84; *w = b->w - 56; *h = 72; }
+static void track_rows(const box_t *b, int i, int *x, int *y, int *w, int *h) { *x = b->x + 28; *y = b->y + (PAGE_ONLY ? 102 + i * 68 : 120 + i * 84); *w = b->w - 56; *h = PAGE_ONLY ? 62 : 72; }
 
 static void draw_pop(sl_t *s) {
     sl_lib_t *l = s->lib;
@@ -935,7 +945,7 @@ static void draw_pop(sl_t *s) {
             text(x + w - 18 - vw, y + (h - 39) / 2, 30, vs, C_WHITE, vw + 4);
         }
         if (g_track_env) {   /* the envelope's shape: attack, decay to sustain over the clip, release after it */
-            int wx = b->x + 28, wy = b->y + 120 + 4 * 84 + 20, ww = b->w - 56, wh = 120;
+            int wx = b->x + 28, wy = b->y + (PAGE_ONLY ? 102 + 4 * 68 + 12 : 120 + 4 * 84 + 20), ww = b->w - 56, wh = PAGE_ONLY ? 112 : 120;
             rrect(wx, wy, ww, wh, 14, COL(0x0a, 0x0a, 0x09), 0, 256);
             float clip = k->cd * 1000 > 1 ? k->cd * 1000 : 1, total = (clip > k->att + k->dec ? clip : k->att + k->dec) + k->rel;
             if (total < 1) total = 1;
@@ -960,7 +970,7 @@ static void draw_pop(sl_t *s) {
             break;
         }
         /* the site's waveform picture of this phrase, the clip lit, the rest darkened */
-        int wx = b->x + 28, wy = b->y + 120 + 3 * 84 + 40, ww = b->w - 56, wh = 150;
+        int wx = b->x + 28, wy = b->y + (PAGE_ONLY ? 102 + 3 * 68 + 44 : 120 + 3 * 84 + 40), ww = b->w - 56, wh = PAGE_ONLY ? 146 : 150;
         text(wx, wy - 38, 26, "Current clip is lit below  Q-Links or sliders adjust it", C_DIM, ww);
         rrect(wx, wy, ww, wh, 14, COL(0x0a, 0x0a, 0x09), 0, 256);
         sl_pic_t *pc = l->net ? NULL : sl_net_pic(s, l->uid, l->phrases[k->phrase].file);   /* pictures exist on Citizen DJ only */
@@ -1421,7 +1431,7 @@ static void touch_sync(overlay_t *o, touch_t *t, int shown) {
         fb_to_ui_f(o->rot, o->lw, o->lh, dx, dy, &u, &v);
         /* SAMPLELIB's screen coordinates: 0..1280 x 0..800, the page starting OV_TOP rows down */
         float lx = u - (float)o->box_x, ly = v - (float)(o->box_y - OV_TOP);
-        int inside = shown && lx >= 0 && lx < OV_W && ly >= 0 && ly < OV_H;
+        int inside = shown && lx >= 0 && lx < OV_W && ly >= (PAGE_ONLY ? OV_TOP : 0) && ly < (PAGE_ONLY ? OV_TOP + PAGE_H : OV_H);   /* MPC's bars are MPC's */
         if (f->fresh) {
             f->fresh = 0;
             f->target = TG_NONE;
@@ -1497,8 +1507,27 @@ static void put_rect(overlay_t *o, int rx, int ry, int rw, int rh) {
         int ax, ay, bx_, by;
         ui_to_fb(o->rot, o->lw, o->lh, o->ov_x + (rx - sx0), o->ov_y + (ry - sy0), &ax, &ay);
         ui_to_fb(o->rot, o->lw, o->lh, o->ov_x + (rx - sx0) + rw - 1, o->ov_y + (ry - sy0) + rh - 1, &bx_, &by);
-        fh_paint_current(ax < bx_ ? ax : bx_, ay < by ? ay : by, abs(ax - bx_) + 1, abs(ay - by) + 1);
+        fh_touch(ax < bx_ ? ax : bx_, ay < by ? ay : by, abs(ax - bx_) + 1, abs(ay - by) + 1);
     }
+}
+
+/* frame mode: only the parts of the screen that differ from the last picture (full: all of it), in 64 x 32 pieces */
+static uint32_t *land_was;
+static void put_changed(overlay_t *o, int full) {
+    if (!land_was) { land_was = malloc((size_t)OV_W * OV_H * 4); full = 1; }
+    if (full || !land_was) put_rect(o, 0, 0, OV_W, OV_H);
+    else for (int y = 0; y < OV_H; y += 32) {
+        int from = -1;
+        for (int x = 0; x <= OV_W; x += 64) {
+            int diff = 0;
+            for (int j = y; x < OV_W && j < y + 32 && !diff; j++)
+                diff = memcmp(land + (size_t)j * OV_W + x, land_was + (size_t)j * OV_W + x, 64 * 4) != 0;
+            if (diff && from < 0) from = x;
+            else if (!diff && from >= 0) { put_rect(o, from, y, x - from, 32); from = -1; }
+        }
+    }
+    if (land_was) memcpy(land_was, land, (size_t)OV_W * OV_H * 4);
+    fh_flush();
 }
 
 static int plane_still_ours(overlay_t *o, uint32_t fb_id) {
@@ -1565,6 +1594,8 @@ static void *screen_thread(void *p) {
     double last_look = 0, last_draw = 0, last_check = 0, last_fix = 0;
     long retaken = 0;
     unsigned fpx_geom = ~0u;
+    int frame_bad = 0;         /* MPC's picture can't be painted here: the spare layer instead */
+    double frame_since = 0;
     while (!s->stop) {
         if (t.fd >= 0) {
             struct pollfd pf = {.fd = t.fd, .events = POLLIN};
@@ -1620,12 +1651,31 @@ static void *screen_thread(void *p) {
             if (shown) { if (!o->frame_mode) set_plane(o, 0, 0, 0); shown = 0; logf_(o, "hidden"); }
             continue;
         }
+        if (PAGE_ONLY && !o->frame_mode && !frame_bad) {   /* Gen2: into MPC's picture from the start, no fight over the layer */
+            g_log_ovl = o;
+            if (o->primary && !fh_install(frame_log)) {
+                fh_target(o->fd, o->crtc_id, o->primary);
+                o->frame_mode = 1;
+                shown = 0; full = 1; fpx_geom = ~0u; frame_since = now;
+                logf_(o, "frame mode: SAMPLELIB's page is painted into MPC's picture");
+            } else { frame_bad = 1; logf_(o, "frame mode not possible: on the spare layer"); }
+        }
+        if (PAGE_ONLY && o->frame_mode && shown && now - frame_since > 3000) {   /* it never once worked: the layer after all */
+            long nc, np;
+            fh_stats(&nc, &np);
+            if (np == 0 && fh_failures() > 0) {
+                fh_publish(NULL, 0, 0, 0, 0, 0, NULL, NULL);
+                fh_target(-1, 0, 0);
+                o->frame_mode = 0; frame_bad = 1; shown = 0; full = 1;
+                logf_(o, "frame mode: MPC's picture can't be painted: on the spare layer");
+            }
+        }
         if (shown && !o->frame_mode && now - last_check >= 10) {
             last_check = now;
             if (!plane_still_ours(o, o->buf[0].fb_id)) {
                 if (++retaken <= 20 || retaken % 500 == 0) logf_(o, "MPC took the plane back (%ld times): set again", retaken);
                 set_plane(o, o->buf[0].fb_id, o->pl_x, o->pl_y);
-                if (retaken >= 3 && o->primary) {
+                if (retaken >= 3 && o->primary && !frame_bad) {
                     g_log_ovl = o;
                     if (!fh_install(frame_log)) {
                         set_plane(o, 0, 0, 0);
@@ -1672,7 +1722,7 @@ static void *screen_thread(void *p) {
             wv.request.sequence = 1;
             if (xioctl(o->fd, DRM_IOCTL_WAIT_VBLANK, &wv)) { o->no_vblank = 1; logf_(o, "WAIT_VBLANK: %s (drawing without it)", strerror(errno)); }
         }
-        put_rect(o, 0, 0, OV_W, OV_H);
+        if (o->frame_mode) put_changed(o, full); else put_rect(o, 0, 0, OV_W, OV_H);
         last_draw = now;
         if (o->frame_mode) { shown = 1; geom_seen = o->geom; full = 0; continue; }
         if (full || o->geom != geom_seen) {
@@ -1692,6 +1742,7 @@ done:
     for (int i = 0; i < 2; i++) destroy_buffer(o, &o->buf[i]);
     if (t.fd >= 0) close(t.fd);
     free(land); land = NULL;
+    free(land_was); land_was = NULL;
     free(bgimg); bgimg = NULL;
     logf_(o, "stopped");
     return NULL;

@@ -19,7 +19,15 @@ fi
 mkdir -p build/tools "$BD"
 [ -x build/tools/shadow_art ] || gcc -O2 -w -I"$MPC_VST/tools/vendor/force-shadow/tools" -x c -o build/tools/shadow_art "$MPC_VST/tools/shadow_art.c" -lm
 rm -rf build/skin
-SHADOW_ART="$PWD/build/tools/shadow_art" python3 "$MPC_VST/tools/gen_vst.py" vst.json
+CONF=vst.json
+if [ "$ARCH" = aarch64 ]; then   # Gen2's own places (data/layout-gen2.txt): the WHEEL knob goes with BPM and the pool heading
+  sed 's/^knob cx=303 cy=152 /knob cx=303 cy=200 /' layout.conf > layout-gen2.tmp.conf
+  grep -q '^knob cx=303 cy=200 ' layout-gen2.tmp.conf
+  sed 's/"layout": "layout.conf"/"layout": "layout-gen2.tmp.conf"/' vst.json > vst-gen2.tmp.json
+  CONF=vst-gen2.tmp.json
+  trap 'rm -f layout-gen2.tmp.conf vst-gen2.tmp.json' EXIT
+fi
+SHADOW_ART="$PWD/build/tools/shadow_art" python3 "$MPC_VST/tools/gen_vst.py" "$CONF"
 [ -f build/params.h ] && [ -d "build/skin/$NAME/Plugin Skins" ]
 COMMON="-O2 -fPIC -fvisibility=hidden -ffunction-sections -fdata-sections -DNDEBUG -Wall -Wno-unused-function -Wno-missing-braces -std=gnu11"
 OBJS=""
@@ -45,5 +53,6 @@ rm -rf "$PKGROOT" && mkdir -p "$PKG/data"
 cp -r "build/skin/$NAME/." "$PKG/"
 cp "$BD/$SO" "$PKG/"
 cp -r data/. "$PKG/data/"
+[ "$ARCH" = aarch64 ] || rm -f "$PKG/data/layout-gen2.txt"
 rm -f "$PKG/data/samplelib.log"   # a log from a test run never ships
 echo "-> $PKG"

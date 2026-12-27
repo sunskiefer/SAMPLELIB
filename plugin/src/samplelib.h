@@ -8,7 +8,7 @@
 #include <pthread.h>
 #include <stdint.h>
 
-#define SL_VERSION "0.2.6"
+#define SL_VERSION "0.2.7"
 #define PAGE_W 1280          /* the plugin page MPC shows (the skin): found on the display by its marker pixels */
 #define PAGE_H 628
 #define OV_W 1280            /* SAMPLELIB's screen: the whole Force screen (MPC's bars included), 1280 x 800 */

@@ -1,0 +1,65 @@
+# SAMPLELIB's screen on the Gen2 MPCs (MPC Live III, XL, One G2, Key 37 G2): where every tile sits.
+# One line per tile: <id> <x> <y> <width> <height>, in pixels of the 1280 x 800 screen. MPC keeps its own bars on screen there,
+# so SAMPLELIB has the plugin page only: keep every tile between y 86 and y 714.
+# To move tiles: copy this file into data/user/ (kept when SAMPLELIB is updated), change the numbers there, then close and open
+# SAMPLELIB again. These are only starting places: every place is yours to choose.
+# The Force and the Gen1 MPCs use layout.txt.
+#   s_...  SAMPLES page    r_...  REMIX page    t1_.. t4_..  REMIX's sample rows 1-4    p_...  pop-ups
+
+s_title         24    96    216    72
+s_lib          254    96    610    72
+s_filters      880    96    190    72
+s_remix       1086    96    170    72
+s_pool          24   180   1232   396
+s_now           24   590    592   114
+s_to1          632   590    150   114
+s_to2          788   590    150   114
+s_to3          944   590    150   114
+s_to4         1100   590    156   114
+
+r_back          24    94    200    62
+r_item         238    94    520    62
+r_patterns     772    94    220    62
+r_details     1006    94    250    62
+r_play          24   164    170    62
+r_bpm          208   164    190    62
+r_shuffle      484   164    248    62
+r_prev         746   164    248    62
+r_next        1008   164    248    62
+r_rows          24   234   1232   472
+
+t1_label        48   244    700    44
+t1_play        860   244     64    44
+t1_set         932   244     64    44
+t1_solo       1004   244    104    44
+t1_mute       1116   244    104    44
+t1_steps        48   293   1180    44
+
+t2_label        48   347    700    44
+t2_play        860   347     64    44
+t2_set         932   347     64    44
+t2_solo       1004   347    104    44
+t2_mute       1116   347    104    44
+t2_steps        48   396   1180    44
+
+t3_label        48   450    700    44
+t3_play        860   450     64    44
+t3_set         932   450     64    44
+t3_solo       1004   450    104    44
+t3_mute       1116   450    104    44
+t3_steps        48   499   1180    44
+
+t4_label        48   553    700    44
+t4_play        860   553     64    44
+t4_set         932   553     64    44
+t4_solo       1004   553    104    44
+t4_mute       1116   553    104    44
+t4_steps        48   602   1180    44
+
+p_library      232    88    680   624
+p_filters      220   110    840   560
+p_list         300    88    680   624
+p_item         236    88    820   624
+p_track        120    94   1040   612
+p_details      200   130    880   520
+p_patterns     160    88    960   624

@@ -1,5 +1,20 @@
 # SAMPLELIB changelog
 
+## 0.2.7 (2026-12-27), Gen2 MPCs only
+
+For the Gen2 MPCs (aarch64: MPC Live III, XL, One G2, Key 37 G2). Checked in a simulated Gen2 screen; not yet run on a device.
+The Force and the Gen1 MPCs stay on 0.2.6, which is unchanged.
+
+- Screen: every page and pop-up now fits MPC's plugin page. On Gen2 MPC keeps its own top and bottom bars on screen, and
+  0.2.6's top and bottom tiles were hidden under them. The text sizes are the same. The tiles' places are in
+  `data/layout-gen2.txt` (yours in `data/user/layout-gen2.txt`).
+- The page is painted into MPC's picture from the start (0.2.6 changed over after about 10 seconds).
+- Only the parts that changed are painted. 0.2.6 painted the whole screen again at every step and every MPC screen update.
+- MPC's pictures are let go right after each paint. 0.2.6 kept up to four of them open.
+- Safer hook into MPC's display calls: it no longer touches the memory page after the one it needs.
+- If MPC's picture can't be painted at all, SAMPLELIB goes back to the spare display layer, inside the plugin page.
+- Touches on MPC's own bars are no longer taken as touches on SAMPLELIB.
+
 ## 0.2.6 (2026-12-15)
 
 The same plugin as 0.2.5 (tested on the Akai Force, MPC OS 3.9.1), packed again for the catalog:

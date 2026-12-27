@@ -32,7 +32,14 @@ typedef int (*fh_check_fn)(void *ctx, const uint8_t *map, uint32_t pitch, uint32
 void fh_publish(const uint32_t *px, int x, int y, int w, int h, int blend, fh_check_fn check, void *ctx);
 /* the same, but px is the caller's own buffer, read in place (no copy; it must stay allocated until fh_publish(NULL...)) */
 void fh_publish_shared(uint32_t *px, int x, int y, int w, int h, fh_check_fn check, void *ctx);
-/* paint the current picture now (when the screens changed but MPC has not drawn a new picture) */
-void fh_paint_current(int x, int y, int w, int h);   /* only that part (display coordinates); w <= 0: all */
+/* 0.2.7: only what changed is painted. The picture is kept in blocks of FH_BW x FH_BH display pixels; fh_touch() says which
+ * part of the published picture changed (w <= 0: all), fh_flush() paints every changed block into the picture on the display,
+ * a few blocks at a time so MPC's own display call never waits long. */
+#define FH_BW 64
+#define FH_BH 32
+void fh_touch(int x, int y, int w, int h);
+void fh_flush(void);
+/* how often MPC's picture could not be painted (not openable, or not a plain 32-bit picture) */
+long fh_failures(void);
 /* counters for the log */
 void fh_stats(long *commits, long *painted);

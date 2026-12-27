@@ -39,13 +39,24 @@ static fh_check_fn g_check;
 static void *g_ctx;
 static long g_commits, g_painted;
 
-/* MPC's pictures, mapped for writing (MPC cycles through 2 or 3) */
+/* MPC's pictures (it cycles through 2 or 3): what we last wrote into each, in memory of our own. MPC's picture itself is
+ * mapped only while it is being painted and let go at once (0.2.7): a mapping kept pins MPC's buffer, and MPC needs its
+ * buffers back when it rebuilds a page (VADER 0.5.1 froze the display that way). */
 typedef struct {
-    uint32_t fb_id, pitch, w, h, fmt; uint8_t *base, *map; size_t len; int dmafd; unsigned used;
+    uint32_t fb_id; unsigned used;
     uint32_t *mine; int mx, my, mw, mh;   /* what we last wrote into this picture, per pixel of our box (0: not ours) */
+    unsigned *gen;                        /* per block: the change (g_gen) last painted into this picture, 0 never */
 } fbw_t;
 static fbw_t g_fb[4];
 static unsigned g_tick;
+typedef struct { uint32_t pitch, w, h, fmt; uint8_t *base, *map; size_t len; int dmafd; } fbmapw_t;   /* one look, then gone */
+
+static unsigned *g_gen, g_gen_now;        /* per block of our box: when it last changed */
+static int g_bc, g_br;                    /* blocks across and down */
+static uint8_t *g_mark;                   /* per block: to paint in this pass */
+static long g_fail;
+#define SAMPLE_STEP 16                    /* MPC's picture is read every 16th pixel to see what MPC drew over */
+#define FLUSH_BLOCKS 96                   /* blocks painted before the lock is let go */
 
 static void logm(const char *fmt, ...) {
     if (!g_log) return;
@@ -63,26 +74,39 @@ static int rio(int fd, unsigned long req, void *arg) {
     return r;
 }
 
-static void fb_drop(fbw_t *f) {
-    if (f->base) {   /* an unused entry has nothing open (its fd field is 0, not a file of ours) */
-        munmap(f->base, f->len);
-        if (f->dmafd > 0) close(f->dmafd);
-    }
-    free(f->mine);
-    memset(f, 0, sizeof *f);
-    f->dmafd = -1;
-}
+static void fb_drop(fbw_t *f) { free(f->mine); free(f->gen); memset(f, 0, sizeof *f); }
 
-static fbw_t *fb_get(uint32_t fb_id) {
-    fbw_t *lru = &g_fb[0];
+/* the notes kept for a picture (what we wrote into it); a new box starts them afresh */
+static fbw_t *fb_notes(uint32_t fb_id) {
+    fbw_t *f = NULL, *lru = &g_fb[0];
     for (int i = 0; i < 4; i++) {
-        if (g_fb[i].fb_id == fb_id && g_fb[i].map) { g_fb[i].used = ++g_tick; return &g_fb[i]; }
+        if (g_fb[i].fb_id == fb_id) f = &g_fb[i];
         if (g_fb[i].used < lru->used) lru = &g_fb[i];
     }
+    if (!f) { f = lru; fb_drop(f); f->fb_id = fb_id; }
+    f->used = ++g_tick;
+    if (!f->mine || f->mx != g_x || f->my != g_y || f->mw != g_w || f->mh != g_h) {
+        free(f->mine); free(f->gen);
+        f->mine = calloc((size_t)g_w * g_h, 4);
+        f->gen = calloc((size_t)g_bc * g_br, sizeof *f->gen);
+        f->mx = g_x; f->my = g_y; f->mw = g_w; f->mh = g_h;
+        if (!f->mine || !f->gen) { fb_drop(f); return NULL; }
+    }
+    return f;
+}
+
+static void fb_unmap(fbmapw_t *m) {
+    if (m->base) munmap(m->base, m->len);
+    if (m->dmafd >= 0) close(m->dmafd);
+    m->base = m->map = NULL; m->dmafd = -1;
+}
+static int fb_map(uint32_t fb_id, fbmapw_t *m) {
+    memset(m, 0, sizeof *m);
+    m->dmafd = -1;
     struct drm_mode_fb_cmd2 f;
     memset(&f, 0, sizeof f);
     f.fb_id = fb_id;
-    if (rio(g_fd, DRM_IOCTL_MODE_GETFB2, &f) || !f.handles[0]) return NULL;
+    if (rio(g_fd, DRM_IOCTL_MODE_GETFB2, &f) || !f.handles[0]) return -1;
     size_t len = (size_t)f.pitches[0] * f.height + f.offsets[0];
     uint8_t *mm = MAP_FAILED;
     int dmafd = -1;
@@ -102,78 +126,107 @@ static fbw_t *fb_get(uint32_t fb_id) {
     }
     int err2 = mm == MAP_FAILED ? errno : 0;
     struct drm_gem_close gc = {.handle = f.handles[0]};
-    rio(g_fd, DRM_IOCTL_GEM_CLOSE, &gc);   /* GETFB2 gave a handle of its own; the mapping keeps the picture */
+    rio(g_fd, DRM_IOCTL_GEM_CLOSE, &gc);   /* GETFB2 gave a handle of its own; the mapping keeps the picture while we paint */
     if (mm == MAP_FAILED) {
         static int once;
         if (!once++) logm("frame: fb %u can't be opened for writing: display connection: %s, shared buffer: %s", fb_id, strerror(err1), strerror(err2));
-        return NULL;
+        return -1;
     }
-    struct { int fd; } pfd = {dmafd};
-    fb_drop(lru);
-    lru->fb_id = fb_id; lru->base = mm; lru->map = mm + f.offsets[0]; lru->len = len; lru->dmafd = pfd.fd;
-    lru->pitch = f.pitches[0]; lru->w = f.width; lru->h = f.height; lru->fmt = f.pixel_format; lru->used = ++g_tick;
+    m->base = mm; m->map = mm + f.offsets[0]; m->len = len; m->dmafd = dmafd;
+    m->pitch = f.pitches[0]; m->w = f.width; m->h = f.height; m->fmt = f.pixel_format;
     static int logged;
     if (logged++ < 4) logm("frame: MPC picture fb %u opened for writing through %s, %ux%u %.4s", fb_id, how, f.width, f.height, (char *)&f.pixel_format);
-    return lru;
+    return 0;
 }
 
 struct fh_dma_buf_sync { uint64_t flags; };
 #define FH_DMA_BUF_IOCTL_SYNC _IOW('b', 0, struct fh_dma_buf_sync)
 
-/* paint the published picture into MPC's picture fb_id (g_mu held) */
-static void paint_locked(uint32_t fb_id, int rx, int ry, int rw, int rh) {
-    if (!g_have || !fb_id) return;
-    fbw_t *f = fb_get(fb_id);
-    if (!f) return;
-    int sw = f->fmt == DRM_FORMAT_XBGR8888 || f->fmt == DRM_FORMAT_ABGR8888;
-    if (!sw && f->fmt != DRM_FORMAT_XRGB8888 && f->fmt != DRM_FORMAT_ARGB8888) return;
-    if (g_x < 0 || g_y < 0 || g_x + g_w > (int)f->w || g_y + g_h > (int)f->h) return;
-    if (g_check && !g_check(g_ctx, f->map, f->pitch, f->w, f->h, f->fmt)) return;   /* our page is not in this picture */
-    if (!f->mine || f->mx != g_x || f->my != g_y || f->mw != g_w || f->mh != g_h) {   /* a new box: nothing of ours in it yet */
-        uint32_t *nm = calloc((size_t)g_w * g_h, 4);
-        if (!nm) return;
-        free(f->mine);
-        f->mine = nm; f->mx = g_x; f->my = g_y; f->mw = g_w; f->mh = g_h;
-    }
-    /* only the screens' holes: a pixel is painted where MPC's picture shows the hole colour (FH_KEY) or what we wrote there
-     * last time; anything MPC draws over the page (MPC 3's Q-Link panel sliding in, popups) is left as MPC drew it */
-    const uint32_t key = sw ? 0xff000000u | FH_KEY_B << 16 | FH_KEY_G << 8 | FH_KEY_R
-                            : 0xff000000u | FH_KEY_R << 16 | FH_KEY_G << 8 | FH_KEY_B;
-    struct fh_dma_buf_sync s = {.flags = 0 | 1 | 2};   /* START | READ | WRITE */
-    if (f->dmafd >= 0) rio(f->dmafd, FH_DMA_BUF_IOCTL_SYNC, &s);
-    /* the part to paint, in our box's coordinates (all of it unless a smaller part changed) */
-    int y0 = 0, y1 = g_h, x0 = 0, x1 = g_w;
-    if (rw > 0 && rh > 0) {
-        x0 = rx - g_x; y0 = ry - g_y; x1 = x0 + rw; y1 = y0 + rh;
-        if (x0 < 0) x0 = 0;
-        if (y0 < 0) y0 = 0;
-        if (x1 > g_w) x1 = g_w;
-        if (y1 > g_h) y1 = g_h;
-    }
+/* one block of our box into MPC's picture. Only the screens' holes: a pixel is painted where MPC's picture shows the hole
+ * colour (FH_KEY) or what we wrote there last time; anything MPC draws over the page (MPC 3's Q-Link panel sliding in,
+ * popups) is left as MPC drew it. The display memory is slow to read, so each row is copied out and back in one go. */
+static void paint_block(fbw_t *f, const fbmapw_t *m, int b, int sw, uint32_t key) {
+    const int x0 = (b % g_bc) * FH_BW, y0 = (b / g_bc) * FH_BH;
+    const int n = g_w - x0 < FH_BW ? g_w - x0 : FH_BW, y1 = y0 + FH_BH < g_h ? y0 + FH_BH : g_h;
+    uint32_t row[FH_BW];
     for (int y = y0; y < y1; y++) {
-        uint32_t *d = (uint32_t *)(f->map + (size_t)(g_y + y) * f->pitch) + g_x;
-        const uint32_t *p = g_px + (size_t)y * g_w;
-        uint32_t *mn = f->mine + (size_t)y * g_w;
-        for (int x = x0; x < x1; x++) {
-            const uint32_t cur = d[x] | 0xff000000u;
+        uint32_t *d = (uint32_t *)(m->map + (size_t)(g_y + y) * m->pitch) + g_x + x0;
+        const uint32_t *p = g_px + (size_t)y * g_w + x0;
+        uint32_t *mn = f->mine + (size_t)y * g_w + x0;
+        memcpy(row, d, (size_t)n * 4);
+        int a = n, z = -1;   /* the part of the row that really changes */
+        for (int x = 0; x < n; x++) {
+            const uint32_t cur = row[x] | 0xff000000u;
             if (!(mn[x] && cur == mn[x]) && !fh_is_key(cur)) { mn[x] = 0; continue; }   /* MPC's, not a hole: leave it */
             uint32_t c = p[x];
-            const uint32_t a = c >> 24;
-            if (a == 0) { if (mn[x]) { d[x] = key; mn[x] = 0; } continue; }   /* nothing of ours here now: the hole again */
-            if (sw) c = (c & 0xff00ff00u) | (c >> 16 & 0xff) | (c & 0xff) << 16;
-            if (g_blend && a < 255) {   /* over the hole colour, never over our own last picture (no build-up) */
-                const uint32_t ia = 255 - a;
-                const uint32_t rb = (((c & 0xff00ff) * a + (key & 0xff00ff) * ia) >> 8) & 0xff00ff;
-                const uint32_t g = (((c & 0xff00) * a + (key & 0xff00) * ia) >> 8) & 0xff00;
-                c = rb | g;
+            const uint32_t al = c >> 24;
+            if (al == 0) { if (!mn[x]) continue; c = key; mn[x] = 0; }   /* nothing of ours here now: the hole again */
+            else {
+                if (sw) c = (c & 0xff00ff00u) | (c >> 16 & 0xff) | (c & 0xff) << 16;
+                if (g_blend && al < 255) {   /* over the hole colour, never over our own last picture (no build-up) */
+                    const uint32_t ia = 255 - al;
+                    const uint32_t rb = (((c & 0xff00ff) * al + (key & 0xff00ff) * ia) >> 8) & 0xff00ff;
+                    const uint32_t g = (((c & 0xff00) * al + (key & 0xff00) * ia) >> 8) & 0xff00;
+                    c = rb | g;
+                }
+                c |= 0xff000000u;
+                mn[x] = c;
             }
-            c |= 0xff000000u;
-            d[x] = c; mn[x] = c;
+            if (c != cur) { row[x] = c; if (x < a) a = x; z = x; }
         }
+        if (z >= a) memcpy(d + a, row + a, (size_t)(z - a + 1) * 4);
+    }
+    f->gen[b] = g_gen[b];
+}
+
+/* paint what is out of date in MPC's picture fb_id (g_mu held): the blocks that changed since this picture was last painted
+ * and, look != 0 (MPC is about to show it), the blocks MPC drew over, found by reading every 16th pixel both ways, from
+ * another corner each time. limit > 0: at most that many blocks. Returns 1 if blocks are left. */
+static int paint_locked(uint32_t fb_id, int look, int limit) {
+    if (!g_have || !fb_id || !g_gen || !g_mark) return 0;
+    fbmapw_t m;
+    if (fb_map(fb_id, &m)) { g_fail++; return 0; }
+    int left = 0;
+    const int sw = m.fmt == DRM_FORMAT_XBGR8888 || m.fmt == DRM_FORMAT_ABGR8888;
+    if ((!sw && m.fmt != DRM_FORMAT_XRGB8888 && m.fmt != DRM_FORMAT_ARGB8888) ||
+        g_x < 0 || g_y < 0 || g_x + g_w > (int)m.w || g_y + g_h > (int)m.h) { g_fail++; fb_unmap(&m); return 0; }
+    struct fh_dma_buf_sync s = {.flags = 0 | 1 | 2};   /* START | READ | WRITE */
+    if (m.dmafd >= 0) rio(m.dmafd, FH_DMA_BUF_IOCTL_SYNC, &s);
+    fbw_t *f = NULL;
+    if ((!g_check || g_check(g_ctx, m.map, m.pitch, m.w, m.h, m.fmt)) && (f = fb_notes(fb_id))) {   /* our page is in this picture */
+        const uint32_t key = sw ? 0xff000000u | FH_KEY_B << 16 | FH_KEY_G << 8 | FH_KEY_R
+                                : 0xff000000u | FH_KEY_R << 16 | FH_KEY_G << 8 | FH_KEY_B;
+        const int nb = g_bc * g_br;
+        memset(g_mark, 0, (size_t)nb);
+        if (look) {
+            static unsigned phase;
+            const int ph = (int)((phase++ * 101u) & 255u), ox = ph & 15, oy = ph >> 4;   /* 256 looks read every pixel once */
+            for (int y = oy; y < g_h; y += SAMPLE_STEP) {
+                const uint32_t *d = (const uint32_t *)(m.map + (size_t)(g_y + y) * m.pitch) + g_x;
+                const uint32_t *mn = f->mine + (size_t)y * g_w;
+                const int br = y / FH_BH;
+                for (int x = ox; x < g_w; x += SAMPLE_STEP) {
+                    const uint32_t cur = d[x] | 0xff000000u;
+                    if (mn[x] ? cur == mn[x] : !fh_is_key(cur)) continue;
+                    const int bc = x / FH_BW;   /* MPC drew here: this block and the ones around it */
+                    for (int j = br > 0 ? br - 1 : 0; j <= br + 1 && j < g_br; j++)
+                        for (int i = bc > 0 ? bc - 1 : 0; i <= bc + 1 && i < g_bc; i++) g_mark[j * g_bc + i] = 1;
+                }
+            }
+        }
+        int done = 0;
+        for (int b = 0; b < nb; b++) {
+            if (!g_mark[b] && f->gen[b] == g_gen[b]) continue;
+            if (limit > 0 && done >= limit) { left = 1; break; }
+            paint_block(f, &m, b, sw, key);
+            done++;
+        }
+        if (done) g_painted++;
     }
     s.flags = 4 | 1 | 2;   /* END | READ | WRITE */
-    if (f->dmafd >= 0) rio(f->dmafd, FH_DMA_BUF_IOCTL_SYNC, &s);
-    g_painted++;
+    if (m.dmafd >= 0) rio(m.dmafd, FH_DMA_BUF_IOCTL_SYNC, &s);
+    fb_unmap(&m);
+    return left;
 }
 
 /* MPC's display calls: find the picture about to be shown on our CRTC and paint into it first */
@@ -204,7 +257,7 @@ static int fh_ioctl(int fd, unsigned long req, void *arg) {
         if (fb) {
             pthread_mutex_lock(&g_mu);
             g_commits++;
-            paint_locked(fb, 0, 0, 0, 0);
+            paint_locked(fb, 1, 0);
             pthread_mutex_unlock(&g_mu);
         }
     }
@@ -265,10 +318,11 @@ static int patch_object(struct dl_phdr_info *info, size_t sz, void *data) {
             if (*slot != (void *)g_real) continue;   /* only slots that point at libc's ioctl */
             const long pg = sysconf(_SC_PAGESIZE);
             void *page = (void *)((uintptr_t)slot & ~(uintptr_t)(pg - 1));
-            if (mprotect(page, (size_t)pg * 2, PROT_READ | PROT_WRITE)) { logm("frame: mprotect in %s: %s", name, strerror(errno)); continue; }
+            if (mprotect(page, (size_t)pg, PROT_READ | PROT_WRITE))   /* the slot is aligned: one page; the next may not be ours, or not there */
+                { logm("frame: mprotect in %s: %s", name, strerror(errno)); continue; }
             __atomic_store_n(slot, (void *)fh_ioctl, __ATOMIC_SEQ_CST);
             g_slots++;
-            logm("frame: ioctl in %s now passes through WEBSHRUB", name[0] ? name : "(MPC)");
+            logm("frame: ioctl in %s now passes through SAMPLELIB", name[0] ? name : "(MPC)");
         }
     }
     return 0;
@@ -314,12 +368,24 @@ void fh_target(int fd, uint32_t crtc_id, uint32_t primary_plane) {
     logm("frame: painting into MPC's picture: crtc %u, plane %u, FB_ID prop %u", crtc_id, primary_plane, g_fbprop);
 }
 
+/* a new box: its blocks, all of them changed (g_mu held) */
+static void blocks_new(void) {
+    free(g_gen); free(g_mark);
+    g_bc = (g_w + FH_BW - 1) / FH_BW; g_br = (g_h + FH_BH - 1) / FH_BH;
+    g_gen = malloc((size_t)g_bc * g_br * sizeof *g_gen);
+    g_mark = malloc((size_t)g_bc * g_br);
+    if (!g_gen || !g_mark) { free(g_gen); free(g_mark); g_gen = NULL; g_mark = NULL; g_have = 0; return; }
+    if (!++g_gen_now) g_gen_now = 1;
+    for (int i = 0; i < g_bc * g_br; i++) g_gen[i] = g_gen_now;
+}
+
 static int g_borrowed;   /* g_px is the caller's buffer (fh_publish_shared), not ours to free */
 void fh_publish_shared(uint32_t *px, int x, int y, int w, int h, fh_check_fn check, void *ctx) {
     pthread_mutex_lock(&g_mu);
     if (!g_borrowed) free(g_px);
     g_px = px; g_cap = 0; g_borrowed = 1;
     g_x = x; g_y = y; g_w = w; g_h = h; g_blend = 0; g_check = check; g_ctx = ctx; g_have = px && w > 0 && h > 0;
+    if (g_have) blocks_new();
     pthread_mutex_unlock(&g_mu);
 }
 
@@ -331,17 +397,41 @@ void fh_publish(const uint32_t *px, int x, int y, int w, int h, int blend, fh_ch
     if (n > g_cap) { uint32_t *nb = realloc(g_px, n * 4); if (!nb) { g_have = 0; pthread_mutex_unlock(&g_mu); return; } g_px = nb; g_cap = n; }
     memcpy(g_px, px, n * 4);
     g_x = x; g_y = y; g_w = w; g_h = h; g_blend = blend; g_check = check; g_ctx = ctx; g_have = 1;
+    blocks_new();
     pthread_mutex_unlock(&g_mu);
 }
 
-void fh_paint_current(int x, int y, int w, int h) {
-    if (!g_on) return;
+void fh_touch(int x, int y, int w, int h) {
     pthread_mutex_lock(&g_mu);
-    struct drm_mode_get_plane gp;
-    memset(&gp, 0, sizeof gp);
-    gp.plane_id = g_plane;
-    if (!rio(g_fd, DRM_IOCTL_MODE_GETPLANE, &gp) && gp.fb_id) paint_locked(gp.fb_id, x, y, w, h);
+    if (g_have && g_gen) {
+        int x0 = 0, y0 = 0, x1 = g_w - 1, y1 = g_h - 1;
+        if (w > 0 && h > 0) {
+            x0 = x - g_x; y0 = y - g_y; x1 = x0 + w - 1; y1 = y0 + h - 1;
+            if (x0 < 0) x0 = 0;
+            if (y0 < 0) y0 = 0;
+            if (x1 >= g_w) x1 = g_w - 1;
+            if (y1 >= g_h) y1 = g_h - 1;
+        }
+        if (!++g_gen_now) g_gen_now = 1;
+        if (x1 >= x0 && y1 >= y0)
+            for (int j = y0 / FH_BH; j <= y1 / FH_BH; j++)
+                for (int i = x0 / FH_BW; i <= x1 / FH_BW; i++) g_gen[j * g_bc + i] = g_gen_now;
+    }
     pthread_mutex_unlock(&g_mu);
 }
 
+void fh_flush(void) {
+    if (!g_on) return;
+    for (int pass = 0, left = 1; left && pass < 64; pass++) {
+        pthread_mutex_lock(&g_mu);
+        struct drm_mode_get_plane gp;
+        memset(&gp, 0, sizeof gp);
+        gp.plane_id = g_plane;
+        left = 0;
+        if (!rio(g_fd, DRM_IOCTL_MODE_GETPLANE, &gp) && gp.fb_id) left = paint_locked(gp.fb_id, 0, FLUSH_BLOCKS);
+        pthread_mutex_unlock(&g_mu);
+    }
+}
+
+long fh_failures(void) { return __atomic_load_n(&g_fail, __ATOMIC_RELAXED); }
 void fh_stats(long *commits, long *painted) { *commits = g_commits; *painted = g_painted; }

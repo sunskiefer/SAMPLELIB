@@ -1,10 +1,10 @@
-# SAMPLELIB user guide (0.2.6)
+# SAMPLELIB user guide (0.2.6, Gen2 0.2.7)
 
 SAMPLELIB puts Citizen DJ (citizen-dj.labs.loc.gov, the Library of Congress's free sample site) and 13 more free
 libraries on the Akai Force and the MPC OS standalones as a plugin with its own screen: browse the sample pool, hear clips in context, and play four
 samples from REMIX's sequencer, or one of them chromatically from the Force's pads. The sound goes out as a normal Force track, so you can sample it, mix it and put effects on it.
 
-> **Tested on the Akai Force (MPC OS 3.9.1), 2026-12-13 (0.2.5; 0.2.6 is the same plugin, packed again).** The Gen2 and MPC OS 3.10.1+ builds are not yet tested on a device.
+> **Tested on the Akai Force (MPC OS 3.9.1), 2026-12-13 (0.2.5; 0.2.6 is the same plugin, packed again).** The Gen2 build (0.2.7) and the MPC OS 3.10.1+ build are not yet tested on a device.
 > The device needs **Wi-Fi**: the sounds stream from the archives each time (into memory only, nothing is saved, there is no
 > download).
 
@@ -13,8 +13,8 @@ samples from REMIX's sequencer, or one of them chromatically from the Force's pa
 | Zip | For |
 |---|---|
 | `SAMPLELIB-0.2.6-mpc-armv7.zip` | The Force and the Gen1 MPCs on MPC OS 3.9.1 |
-| `SAMPLELIB-0.2.6-mpc-aarch64.zip` | The Gen2 MPCs (MPC Live III, XL, One G2, Key 37 G2) |
-| `SAMPLELIB-0.2.6-mpc-sdk.zip` | MPC OS 3.10.1 and later on any of them (one folder with both builds) |
+| `SAMPLELIB-0.2.7-mpc-aarch64.zip` | The Gen2 MPCs (MPC Live III, XL, One G2, Key 37 G2) |
+| `SAMPLELIB-0.2.6-mpc-sdk.zip` | MPC OS 3.10.1 and later on the Force and the Gen1 MPCs. On a Gen2 MPC use the 0.2.7 aarch64 zip: copy the folder inside its `portable` folder into `VST2 Plugins` |
 
 **armv7 or aarch64 zip:**
 
@@ -32,7 +32,8 @@ folder of a drive the MPC uses, then rescan plugins or restart MPC.
 
 Load SAMPLELIB on a track like any other plugin and open its plugin page. SAMPLELIB covers the **whole Force screen**
 (MPC's own top and bottom bars included) while its page is up. Change Force pages with the Force's own buttons as usual:
-SAMPLELIB's screen goes away and comes back with its page.
+SAMPLELIB's screen goes away and comes back with its page. On a Gen2 MPC, MPC's own bars stay on screen and SAMPLELIB fills
+the plugin page between them.
 
 The first library (Inventing Entertainment) is open. Tap a clip in the pool: it plays in context after a moment (the sound is
 fetched from the site).
@@ -121,7 +122,8 @@ Their names and values show on MPC's Q-Link screens and change with SAMPLELIB's 
 Every tile's place is in `data/layout.txt` in SAMPLELIB's plugin folder. To use your own places, put a `layout.txt` into
 `data/user/` (kept when SAMPLELIB is updated). `tools/layout-editor.html` (open it in any browser) shows the tiles on a
 1280 x 800 screen: drag them, resize them by their gold corner, then SAVE layout.txt. Close and open SAMPLELIB again to see
-the new places.
+the new places. On a Gen2 MPC the file is `layout-gen2.txt` (your own copy also goes in `data/user/`): keep every tile between
+y 86 and y 714.
 
 ## Your files
 

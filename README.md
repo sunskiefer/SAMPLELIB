@@ -12,8 +12,14 @@ put effects on it.
 It is built on the ideas of [Citizen DJ](https://citizen-dj.labs.loc.gov/) by Brian Foo and LC Labs at the Library of
 Congress, with its own screen made for the Force.
 
-> **Current version: 0.2.6.** Tested on the Akai Force (MPC OS 3.9.1), 2026-12-13 (0.2.5; 0.2.6 is the same plugin, packed again). The Gen2 (aarch64) and MPC OS 3.10.1+ (sdk) builds are not yet tested on a device. The Force needs **Wi-Fi**: the sounds stream
+> **Current versions: 0.2.6 for the Force and the Gen1 MPCs, 0.2.7 for the Gen2 MPCs.** Tested on the Akai Force (MPC OS 3.9.1), 2026-12-13 (0.2.5; 0.2.6 is the same plugin, packed again). 0.2.7 has a screen made for Gen2 and is not yet tested on a device. The Force needs **Wi-Fi**: the sounds stream
 > from the archives that hold them, into memory only. Nothing is downloaded or saved on the Force.
+
+**On a Gen2 MPC (0.2.7)**, MPC's own bars stay on screen and SAMPLELIB fills the plugin page between them:
+
+![SAMPLES page on a Gen2 MPC](docs/img/samples-gen2.png)
+
+![REMIX page on a Gen2 MPC](docs/img/remix-gen2.png)
 
 ![SAMPLES page: the sample pool and the TO SAMPLE tiles](docs/img/samples.png)
 
@@ -135,13 +141,13 @@ Installing plugins this way is unofficial. Back up first and use it at your own 
 | Zip | For |
 |---|---|
 | `SAMPLELIB-0.2.6-mpc-armv7.zip` | The Force and the Gen1 MPCs (MPC Live / Live II, One, X, Key 61) on **MPC OS 3.9.1** |
-| `SAMPLELIB-0.2.6-mpc-aarch64.zip` | The Gen2 MPCs (**MPC Live III**, XL, One G2, Key 37 G2) |
-| `SAMPLELIB-0.2.6-mpc-sdk.zip` | **MPC OS 3.10.1 and later** on any of them: one plugin folder holding both builds |
+| `SAMPLELIB-0.2.7-mpc-aarch64.zip` | The Gen2 MPCs (**MPC Live III**, XL, One G2, Key 37 G2) |
+| `SAMPLELIB-0.2.6-mpc-sdk.zip` | **MPC OS 3.10.1 and later** on the Force and the Gen1 MPCs. On a Gen2 MPC use the 0.2.7 aarch64 zip: copy the folder inside its `portable` folder into `VST2 Plugins` |
 
 ### Install with the armv7 or aarch64 zip
 
 1. Download the zip for your device from the [Releases](../../releases) page and unzip it on your computer.
-2. Copy the unzipped folder `SAMPLELIB-0.2.6` to the device, for example:
+2. Copy the unzipped folder (`SAMPLELIB-0.2.6`, or `SAMPLELIB-0.2.7` for Gen2) to the device, for example:
    ```sh
    scp -r SAMPLELIB-0.2.6 root@<device-ip>:/tmp/
    ```
@@ -236,7 +242,7 @@ pip install ziglang
 MPC_VST=/path/to/mpc-vst-plugins plugin/build.sh                 # Force / Gen1 (armv7)
 ARCH=aarch64 MPC_VST=/path/to/mpc-vst-plugins plugin/build.sh    # Gen2 (aarch64)
 ./release.sh 0.2.6                                               # SAMPLELIB-0.2.6-mpc-armv7.zip
-ARCH=aarch64 ./release.sh 0.2.6                                  # SAMPLELIB-0.2.6-mpc-aarch64.zip
+ARCH=aarch64 ./release.sh 0.2.7                                  # SAMPLELIB-0.2.7-mpc-aarch64.zip
 ./release.sh 0.2.6 sdk                                           # SAMPLELIB-0.2.6-mpc-sdk.zip
 ```
 
